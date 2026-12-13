@@ -1,0 +1,9 @@
+# 🛡️ CyberArena THM — Simulador Interactivo SOC, Pentesting & Threat Hunting
+
+Plataforma web interactiva de entrenamiento en ciberseguridad con arquitectura Split-View (Guía táctica + Consola multiherramienta + X-Ray en tiempo real).
+
+## 🚀 Módulos Principales
+- **Consola SIEM & Carrera SOC (RPG):** Triaje de alertas MITRE ATT&CK, playbooks SOAR, tuning y gestión de contratos B2B.
+- **Pentesting Ético & Purple Team Arena:** Auditorías paso a paso con negociación de alcance, CVSS y contramedidas Red vs Blue.
+- **Threat Hunting & Malware Lab:** Caza proactiva con hipótesis, timeline, extracción de IOCs y análisis estático.
+- **Multiconsola Integrada:** Terminal CLI con autocompletado `TAB`, Wireshark PCAP, Splunk SPL, Python Forense y CyberChef.

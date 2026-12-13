@@ -1,0 +1,272 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CyberArena THM · Simulador Integral SOC, Pentesting & Purple Team</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- ================= BARRA SUPERIOR MINIMALISTA (ESTILO TRYHACKME) ================= -->
+  <header class="thm-header">
+    <div class="thm-header-left">
+      <button type="button" id="btnToggleDrawer" class="btn-icon-dots" title="Abrir Menú de Módulos" onclick="toggleModulesDrawer()">⋮</button>
+      <div class="thm-brand">
+        <span class="brand-logo">🛡️ CyberArena</span>
+        <span id="activeModuleBadge" class="badge badge-blue">Consola SIEM</span>
+      </div>
+      <div id="activeRoomHeaderTitle" class="thm-room-title">Cargando entorno operativo...</div>
+    </div>
+
+    <div class="thm-header-center">
+      <div id="focusTimerPill" class="timer-pill" style="display:none;" onclick="openTimeUpModal()" title="Clic para pausar o extender bloque">
+        ⏱️ <span id="focusTimerText">30:00</span>
+      </div>
+      <div id="shiftClockPill" class="shift-pill">
+        <span>Guardia: <strong id="shiftTimerDisplay">00:00:00</strong></span>
+        <button type="button" id="btnShiftToggle" class="btn btn-xs btn-green" onclick="handleShiftButtonClick()">▶️ Iniciar Turno</button>
+      </div>
+    </div>
+
+    <div class="thm-header-right">
+      <span class="metric-pill" title="Experiencia Acumulada">⭐ <strong id="topXpVal">0</strong> XP</span>
+      <span class="metric-pill" title="Rango Actual">🏅 <strong id="topRankVal">Nivel 1</strong></span>
+      <button type="button" id="btnHardcoreToggle" class="btn btn-sm" onclick="toggleHardcoreMode()" title="Ocultar pistas X-Ray para ganar 2x XP">🎓 X-Ray: ON</button>
+      <button type="button" class="btn btn-sm btn-amber" onclick="openOsintModal()">🧰 OSINT 💡</button>
+      <button type="button" class="btn btn-sm" onclick="openWorkshopModal()">📝 Informes</button>
+      <button type="button" class="btn btn-sm" onclick="openRoadmapModal()">🗺️ Ruta</button>
+      <button type="button" id="btnAdminLock" class="btn btn-sm btn-red" onclick="openAdminModal()">🔒 Ruta</button>
+      <button type="button" class="btn btn-sm" onclick="openCommandPalette()" title="Paleta Rápida (Ctrl+K)">⚡</button>
+    </div>
+  </header>
+
+  <!-- ================= CAJÓN LATERAL DESPLEGABLE (BOTÓN ⋮) ================= -->
+  <div id="modulesDrawerBackdrop" class="drawer-backdrop" onclick="toggleModulesDrawer(false)"></div>
+  <aside id="modulesDrawer" class="thm-drawer">
+    <div class="drawer-header">
+      <strong>🧭 Módulos &amp; Herramientas</strong>
+      <button type="button" class="btn btn-xs" onclick="toggleModulesDrawer(false)">✕</button>
+    </div>
+
+    <div class="drawer-section-label">OPERACIONES &amp; LABORATORIOS</div>
+    <nav class="drawer-nav" id="drawerModulesList">
+      <button type="button" class="drawer-item active" data-mod="siem" onclick="switchModule('siem')">🛡️ Consola SIEM (Guardia en Vivo)</button>
+      <button type="button" class="drawer-item" data-mod="career" onclick="switchModule('career')">🏢 Carrera SOC (Clientes &amp; Salario)</button>
+      <button type="button" class="drawer-item" data-mod="pentest" onclick="switchModule('pentest')">🎯 Pentesting Ético (Contratos &amp; Ofertas)</button>
+      <button type="button" class="drawer-item" data-mod="purple" onclick="switchModule('purple')">🟣 Purple Team Arena (30 Escenarios)</button>
+      <button type="button" class="drawer-item" data-mod="hunting" onclick="switchModule('hunting')">🏹 Simulador Threat Hunting (THM)</button>
+      <button type="button" class="drawer-item" data-mod="academy" onclick="switchModule('academy')">🎓 Modo Academia (300 Salas · 10 Pilares)</button>
+      <button type="button" class="drawer-item" data-mod="thmgames" onclick="switchModule('thmgames')">🎮 Juegos &amp; Misiones (Estilo THM)</button>
+      <button type="button" class="drawer-item" data-mod="projects" onclick="switchModule('projects')">🛠️ Proyectos Prácticos (Portafolio)</button>
+      <button type="button" class="drawer-item" data-mod="labs" onclick="switchModule('labs')">🧪 7 Labs Especializados</button>
+      <button type="button" class="drawer-item" data-mod="malware" onclick="switchModule('malware')">🦠 Laboratorio de Malware (5 Fases)</button>
+    </nav>
+
+    <div class="drawer-section-label">UTILIDADES &amp; PORTAFOLIO</div>
+    <div class="drawer-utils">
+      <button type="button" class="btn btn-sm" onclick="toggleModulesDrawer(false); openCareerProfileModal();">💼 Mi Perfil Carrera &amp; Certificaciones</button>
+      <button type="button" class="btn btn-sm" onclick="toggleModulesDrawer(false); openCheatsheetModal();">📘 Chuleta Táctica Completa</button>
+      <button type="button" class="btn btn-sm" onclick="toggleModulesDrawer(false); openStudyGuideModal();">📖 Guía de Estudio (4 Semanas)</button>
+      <button type="button" class="btn btn-sm" onclick="toggleModulesDrawer(false); openSolvedBookModal();">📚 Cuaderno de Casos &amp; Sigma/YARA</button>
+      <button type="button" class="btn btn-sm" onclick="toggleModulesDrawer(false); openPortfolioModal();">📄 Generador Portafolio / CV Web</button>
+      <button type="button" class="btn btn-sm" onclick="toggleModulesDrawer(false); openAchievementsModal();">🏅 Muro de 28 Logros</button>
+      <button type="button" class="btn btn-sm" onclick="toggleModulesDrawer(false); openInterviewModal();">🎤 Entrevista Técnica (SOC / Red Team)</button>
+      <button type="button" class="btn btn-sm" onclick="toggleModulesDrawer(false); openRadarModal();">📊 Radar de Métricas</button>
+      <button type="button" class="btn btn-sm" onclick="toggleModulesDrawer(false); openHandoverModal();">📋 Relevo de Turno (.MD)</button>
+            <div class="drawer-section-title">🚀 MÓDULOS PRO &amp; MENTORÍA</div>
+      <button type="button" class="drawer-item" onclick="openKillChainCrisisModal(); toggleModulesDrawer(false);">🔥 Crisis Kill Chain (Multi-Etapa)</button>
+      <button type="button" class="drawer-item" onclick="openSpacedReviewModal(); toggleModulesDrawer(false);">🔁 Repaso Espaciado (60s)</button>
+      <button type="button" class="drawer-item" onclick="openMitreHeatmapModal(); toggleModulesDrawer(false);">🗺️ Mapa MITRE ATT&amp;CK</button>
+      <button type="button" class="drawer-item" onclick="exportPrintableExecutivePdf(); toggleModulesDrawer(false);">🖨️ Exportar Informe PDF</button>
+      <button type="button" class="btn btn-sm btn-primary" onclick="linkDiskAutoSave()">🔗 Auto-Guardar en PC (.JSON)</button>
+      <div style="display:flex; gap:0.4rem;">
+        <button type="button" class="btn btn-sm" style="flex:1;" onclick="exportBackupJson()">💾 Exportar</button>
+        <button type="button" class="btn btn-sm" style="flex:1;" onclick="importBackupJson()">📂 Importar</button>
+      </div>
+      <div style="display:flex; gap:0.4rem;">
+        <button type="button" class="btn btn-sm" style="flex:1;" onclick="cycleTheme()">🎨 Tema</button>
+        <button type="button" id="btnSoundToggle" class="btn btn-sm" style="flex:1;" onclick="toggleAudio()">🔊 Audio</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ================= ESPACIO DE TRABAJO DIVIDIDO (SPLIT-VIEW) ================= -->
+  <main class="thm-workspace">
+    
+    <!-- PANEL IZQUIERDO: GUÍA PASO A PASO, TEORÍA, COLA Y VALIDACIÓN -->
+    <section id="leftMissionPane" class="thm-left-pane">
+      <div id="leftPaneContent" class="pane-scroll-inner">
+        <!-- Se renderiza dinámicamente según el módulo activo sin duplicados -->
+      </div>
+    </section>
+
+    <!-- DIVISOR CENTRAL ARRASTRABLE -->
+    <div id="paneResizer" class="thm-resizer" title="Arrastra para ajustar el ancho de los paneles"></div>
+
+    <!-- PANEL DERECHO: MULTICONSOLA UNIFICADA + X-RAY MAESTRO ÚNICO -->
+    <section id="rightLabPane" class="thm-right-pane">
+      
+      <!-- MITAD SUPERIOR: MULTICONSOLA 6 PESTAÑAS -->
+      <div class="right-console-box">
+        <div class="console-tabs-bar">
+          <button type="button" id="cTab_cli" class="c-tab active" onclick="switchConsoleTab('cli')">🖥️ Terminal / CLI</button>
+          <button type="button" id="cTab_ws" class="c-tab" onclick="switchConsoleTab('ws')">🦈 Wireshark PCAP</button>
+          <button type="button" id="cTab_splunk" class="c-tab" onclick="switchConsoleTab('splunk')">📊 Splunk SPL</button>
+          <button type="button" id="cTab_py" class="c-tab" onclick="switchConsoleTab('py')">🐍 Python 3</button>
+          <button type="button" id="cTab_chef" class="c-tab" onclick="switchConsoleTab('chef')">🍳 CyberChef</button>
+          <button type="button" id="cTab_iocs" class="c-tab" onclick="switchConsoleTab('iocs')">🎯 IOCs &amp; Correlación</button>
+          <div style="margin-left:auto; display:flex; gap:0.3rem;">
+            <button type="button" class="btn btn-xs" onclick="copyActiveConsoleLogs()" title="Copiar salida">📋</button>
+            <button type="button" class="btn btn-xs" onclick="clearActiveConsole()" title="Limpiar consola">🧹</button>
+          </div>
+        </div>
+
+        <!-- VISTA 1: TERMINAL CLI -->
+        <div id="cView_cli" class="c-view active">
+          <div id="cliKitHints" class="cli-hints-bar"></div>
+          <pre id="cliOutputScreen" class="terminal-screen">[CyberArena Lab OS] Terminal lista. Escribe un comando o usa TAB para autocompletar.</pre>
+          <div class="cli-input-wrap">
+            <span id="cliPromptLabel" class="cli-prompt">analyst@soc:~$</span>
+            <input type="text" id="cliCommandInput" placeholder="Escribe un comando (ej. ls -la, nmap, whois, splunk, help)..." autocomplete="off" />
+            <button type="button" class="btn btn-sm btn-primary" onclick="executeCliInput()">Ejecutar</button>
+          </div>
+        </div>
+
+        <!-- VISTA 2: WIRESHARK PCAP -->
+        <div id="cView_ws" class="c-view" style="display:none;">
+          <div class="tool-toolbar">
+            <input type="text" id="wsFilterInput" placeholder="Display Filter: dns, tcp, http, IP..." oninput="renderWiresharkTable()" />
+            <button type="button" class="btn btn-xs" onclick="document.getElementById('wsFilterInput').value=''; renderWiresharkTable();">Todos</button>
+            <button type="button" class="btn btn-xs" onclick="document.getElementById('wsFilterInput').value='DNS'; renderWiresharkTable();">DNS</button>
+            <button type="button" class="btn btn-xs" onclick="document.getElementById('wsFilterInput').value='TCP'; renderWiresharkTable();">TCP</button>
+          </div>
+          <div class="ws-table-wrap">
+            <table class="data-table">
+            <table class="data-table">
+              <thead>
+                <tr><th>No.</th><th>Tiempo</th><th>Origen</th><th>Destino</th><th>Proto</th><th>Info</th></tr>
+              </thead>
+              <tbody id="wsPacketsTbody"></tbody>
+            </table>
+          </div>
+          <div class="ws-bottom-split">
+            <div id="wsProtoTree" class="ws-tree-box">Haz clic sobre una trama arriba para ver su disección de protocolos y volcado Hex/ASCII.</div>
+            <pre id="wsHexDump" class="ws-hex-box"></pre>
+          </div>
+        </div>
+
+        <!-- VISTA 3: SPLUNK SPL -->
+        <div id="cView_splunk" class="c-view" style="display:none;">
+          <div class="tool-toolbar">
+            <input type="text" id="splunkQueryInput" value="search * | stats count by severity" onkeydown="if(event.key==='Enter') runSplunkQuery()" />
+            <button type="button" class="btn btn-sm btn-primary" onclick="runSplunkQuery()">▶ Ejecutar SPL</button>
+          </div>
+          <div class="quick-chips-row">
+            <button type="button" class="btn btn-xs" onclick="document.getElementById('splunkQueryInput').value='search * | stats count by severity'; runSplunkQuery();">📊 Por Severidad</button>
+            <button type="button" class="btn btn-xs" onclick="runSplunkActiveHost()">🖥️ Host Activo</button>
+            <button type="button" class="btn btn-xs" onclick="document.getElementById('splunkQueryInput').value='search index=network | stats count by src_ip dst_ip'; runSplunkQuery();">🌐 Tráfico Red</button>
+          </div>
+          <pre id="splunkOutputScreen" class="terminal-screen"></pre>
+        </div>
+
+        <!-- VISTA 4: PYTHON 3 -->
+        <div id="cView_py" class="c-view" style="display:none;">
+          <div class="tool-toolbar" style="justify-content:space-between;">
+            <span style="font-size:0.76rem; color:#94a3b8;">Script de análisis forense automatizado:</span>
+            <button type="button" class="btn btn-sm btn-green" onclick="runPythonForensics()">▶ Ejecutar Python 3</button>
+          </div>
+          <textarea id="pythonCodeEditor" rows="5" class="code-editor"></textarea>
+          <pre id="pythonOutputScreen" class="terminal-screen" style="height:105px;">Pulsa "▶ Ejecutar Python 3" para procesar los registros del caso.</pre>
+        </div>
+
+        <!-- VISTA 5: CYBERCHEF / DECODE -->
+        <div id="cView_chef" class="c-view" style="display:none;">
+          <div class="tool-toolbar" style="justify-content:space-between;">
+            <strong style="font-size:0.78rem; color:#fbbf24;">🍳 CyberChef Decode &amp; Defang</strong>
+            <button type="button" class="btn btn-xs btn-primary" onclick="loadCasePayloadToChef()">⚡ Traer Payload del Caso</button>
+          </div>
+          <textarea id="chefInputArea" rows="2" placeholder="Pega Base64, URL (%20), Hex o una URL sospechosa..." class="code-editor"></textarea>
+          <div class="quick-chips-row">
+            <button type="button" class="btn btn-xs btn-green" onclick="applyChefRecipe('b64')">🔓 From Base64</button>
+            <button type="button" class="btn btn-xs" onclick="applyChefRecipe('url')">🌐 URL Decode</button>
+            <button type="button" class="btn btn-xs" onclick="applyChefRecipe('hex')">🔢 From Hex</button>
+            <button type="button" class="btn btn-xs" onclick="applyChefRecipe('rot13')">🔄 ROT13</button>
+            <button type="button" class="btn btn-xs btn-amber" onclick="applyChefRecipe('defang')">🛡️ Defang IOC</button>
+            <button type="button" class="btn btn-xs" onclick="applyChefRecipe('refang')">🔗 Refang IOC</button>
+          </div>
+          <pre id="chefOutputScreen" class="terminal-screen" style="height:85px;">Resultado decodificado...</pre>
+        </div>
+
+        <!-- VISTA 6: IOCs & CORRELACIÓN AUTO-SOAR -->
+        <div id="cView_iocs" class="c-view" style="display:none;">
+          <div id="iocsAndCorrelationContainer"></div>
+        </div>
+      </div>
+
+      <!-- MITAD INFERIOR: X-RAY MAESTRO ÚNICO (SIN DUPLICADOS NI PARPADEO) -->
+      <div id="masterXrayBox" class="right-xray-box">
+        <!-- Renderizado limpio por app.js -->
+      </div>
+
+    </section>
+  </main>
+
+  <!-- ================= WIDGETS FLOTANTES & MODAL UNIVERSAL ================= -->
+  <button type="button" id="btnNotepadFloat" class="float-btn-left" onclick="toggleNotepadDrawer()">🗒️ Evidencia &amp; Notas</button>
+  <aside id="notepadDrawer" class="float-drawer-left" style="display:none;">
+    <div class="drawer-header">
+      <strong style="color:#fbbf24;">🗒️ Cuaderno de Evidencia</strong>
+      <div style="display:flex; gap:0.3rem;">
+        <button type="button" class="btn btn-xs btn-primary" onclick="captureConsoleToNotepad()">⚡ Capturar</button>
+        <button type="button" class="btn btn-xs" onclick="toggleNotepadDrawer(false)">✕</button>
+      </div>
+    </div>
+    <div class="notepad-fields">
+      <label>🎯 IPs, Hosts &amp; IOCs:
+        <textarea id="padIocs" rows="2" oninput="saveNotepadFields()"></textarea>
+      </label>
+      <label>💻 Comandos &amp; Salidas:
+        <textarea id="padCmds" rows="3" oninput="saveNotepadFields()"></textarea>
+      </label>
+      <label>📝 Hallazgos &amp; Remediación:
+        <textarea id="padNotes" rows="3" oninput="saveNotepadFields()"></textarea>
+      </label>
+    </div>
+  </aside>
+
+  <button type="button" id="btnChatFloat" class="float-btn-right" onclick="toggleChatDrawer()">💬 Equipo Purple</button>
+  <aside id="chatDrawer" class="float-drawer-right" style="display:none;">
+    <div class="drawer-header">
+      <strong style="color:#38bdf8;">💬 Canal Purple-Ops (Valeria L2 · Carlos Red)</strong>
+      <button type="button" class="btn btn-xs" onclick="toggleChatDrawer(false)">✕</button>
+    </div>
+    <div id="chatMessagesBox" class="chat-messages"></div>
+    <div class="chat-footer">
+      <button type="button" class="btn btn-xs btn-amber" style="width:100%; justify-content:center;" onclick="askTeamHint()">🤔 Pedir Pista Contextual</button>
+      <div id="chatQuickChips" class="quick-chips-row"></div>
+      <div style="display:flex; gap:0.35rem;">
+        <input type="text" id="chatTextInput" placeholder="Escribe a tu equipo..." onkeydown="if(event.key==='Enter') sendChatText()" />
+        <button type="button" class="btn btn-xs btn-primary" onclick="sendChatText()">Enviar</button>
+      </div>
+    </div>
+  </aside>
+
+  <div id="pentestCloudPill" class="pentest-cloud-pill" style="display:none;" title="Contratos Pentest pendientes (Arrastra o haz clic)">☁️ <span id="pentestCloudCount">0</span></div>
+
+  <!-- MODAL UNIVERSAL REUTILIZABLE -->
+  <div id="universalModalBackdrop" class="modal-backdrop">
+    <div id="universalModalCard" class="modal-card"></div>
+  </div>
+
+  <!-- TOAST DE NOTIFICACIONES -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <!-- SCRIPTS MODULARES EN ORDEN -->
+  <script src="data.js"></script>
+  <script src="engines.js"></script>
+  <script src="app.js"></script>
+  <script src="pro-features.js"></script>
+
+</body>
+</html>
